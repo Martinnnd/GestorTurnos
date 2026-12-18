@@ -7,7 +7,7 @@
 }
 .layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; background: #f2f5fb; color: var(--ink); }
 .sidebar-collapsed { grid-template-columns: 76px minmax(0, 1fr); }
-.sidebar { position: sticky; top: 0; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding: 20px 14px 16px; background: linear-gradient(165deg, #192c50, #101c33 47%); color: #fff; }
+.sidebar { position: sticky; top: 0; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 20px 14px 16px; background: linear-gradient(165deg, #192c50, #101c33 47%); color: #fff; }
 .sidebar-header { display: grid; gap: 20px; padding: 5px 4px 17px; border-bottom: 1px solid #384b6b; }
 .brand { display: flex; align-items: center; gap: 12px; }
 .mark { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 13px; background: linear-gradient(145deg, #6584ff, #3457d5); box-shadow: 0 5px 14px #0004; font-size: 1.2rem; font-weight: 750; }
@@ -18,8 +18,11 @@
 .sidebar-toggle:hover { background: #344f7b; }
 .sidebar-toggle-icon { width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 .sidebar-collapsed .sidebar-toggle-icon { transform: rotate(225deg); }
-.sidebar nav { display: grid; gap: 6px; }
-.sidebar nav button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 10px; color: #c7d3e9; padding: 6px 9px; font-size: .9rem; }
+.sidebar nav { display: grid; gap: 14px; }
+.nav-group { display: grid; gap: 3px; }
+.nav-group + .nav-group { border-top: 1px solid #30405a; padding-top: 12px; }
+.nav-group-label { margin: 0 0 4px; padding: 0 9px; color: #9fb2d0; font-size: .69rem; font-weight: 700; letter-spacing: .075em; text-transform: uppercase; }
+.sidebar nav button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 43px; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 10px; color: #c7d3e9; padding: 6px 9px; font-size: .9rem; }
 .sidebar nav button:hover { background: #25395b; }
 .sidebar nav .active { background: #2b4374; border-color: #4967a5; box-shadow: inset 3px 0 #9aafff; color: #fff; font-weight: 650; }
 .nav-icon { display: grid; place-items: center; flex: 0 0 29px; height: 29px; border-radius: 7px; background: #223657; color: #bccaff; font-size: 1rem; }
@@ -30,7 +33,7 @@
 .sidebar-collapsed .sidebar-header { justify-items: center; gap: 14px; }
 .sidebar-collapsed .mark { flex-basis: auto; width: 42px; }
 .sidebar-collapsed .sidebar-toggle { width: 40px; }
-.sidebar-collapsed .brand-copy, .sidebar-collapsed .nav-label, .sidebar-collapsed .demo, .sidebar-collapsed .sidebar-toggle-label { display: none; }
+.sidebar-collapsed .brand-copy, .sidebar-collapsed .nav-label, .sidebar-collapsed .demo, .sidebar-collapsed .sidebar-toggle-label, .sidebar-collapsed .nav-group-label { display: none; }
 .sidebar-collapsed nav button { justify-content: center; padding-inline: 5px; }
 main { width: 100%; max-width: 1760px; margin-inline: auto; padding: clamp(18px, 3vw, 42px); }
 .page-header, .toolbar, .form-header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -272,7 +275,10 @@ dialog::backdrop { background: #14243d8c; }
 @media (max-width: 760px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: 14px; gap: 12px; }
-  .sidebar nav { display: flex; flex-wrap: wrap; }
+  .sidebar nav { display: flex; flex-wrap: wrap; gap: 12px; }
+  .nav-group { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  .nav-group-label { width: 100%; margin-bottom: 2px; }
+  .nav-group + .nav-group { border-top: 0; border-left: 1px solid #30405a; padding: 0 0 0 10px; }
   .sidebar nav button { width: auto; padding: 6px 8px; }
   .sidebar-toggle-icon { transform: rotate(135deg); }
   .sidebar-collapsed .sidebar-toggle-icon { transform: rotate(315deg); }

@@ -35,6 +35,12 @@ const navigation = {
   Peritos: ['✦', 'Peritos'],
   Estadísticas: ['▥', 'Estadísticas'],
 }
+const navigationGroups = [
+  { label: 'Gestión diaria', items: ['Todas', 'Estudio médico', 'Pericia', 'SRT'] },
+  { label: 'Seguimiento', items: ['Reclamos', 'Notificaciones'] },
+  { label: 'Directorio', items: ['Pacientes', 'Peritos'] },
+  { label: 'Análisis', items: ['Estadísticas'] },
+]
 const storageKey = 'petracca-gestiones-demo-v1'
 const baseManagement = {
   file: '', caseName: '', patientId: '', expertId: '', category: 'Estudio médico', service: 'Ivaldi',
@@ -352,15 +358,21 @@ function App() {
             <span className="sidebar-toggle-label">{sidebarCollapsed ? 'Desplegar menú' : 'Contraer menú'}</span>
           </button>
         </div>
-        <nav aria-label="Gestiones">
-          {Object.entries(navigation).map(([item, [icon, label]]) => (
-            <button key={item} className={section === item ? 'active' : ''} aria-pressed={section === item}
-              aria-label={label} title={sidebarCollapsed ? label : undefined}
-              onClick={() => { setDetailId(''); setSection(item); setFilter(''); setProviderFilter(''); setStageFilter(''); setPersonId(''); setPersonName(''); setPersonQuery(''); setPersonError('') }}>
-              <span className="nav-icon" aria-hidden="true">{icon}</span>
-              <span className="nav-label">{label}</span>
-              {item === 'Notificaciones' && activeNotifications.length > 0 && <span className="nav-notification-count" aria-hidden="true">{activeNotifications.length}</span>}
-            </button>
+        <nav aria-label="Menú principal">
+          {navigationGroups.map((group) => (
+            <div className="nav-group" role="group" aria-label={group.label} key={group.label}>
+              <h2 className="nav-group-label">{group.label}</h2>
+              {group.items.map((item) => {
+                const [icon, label] = navigation[item]
+                return <button key={item} className={section === item ? 'active' : ''} aria-pressed={section === item}
+                  aria-label={label} title={sidebarCollapsed ? label : undefined}
+                  onClick={() => { setDetailId(''); setSection(item); setFilter(''); setProviderFilter(''); setStageFilter(''); setPersonId(''); setPersonName(''); setPersonQuery(''); setPersonError('') }}>
+                  <span className="nav-icon" aria-hidden="true">{icon}</span>
+                  <span className="nav-label">{label}</span>
+                  {item === 'Notificaciones' && activeNotifications.length > 0 && <span className="nav-notification-count" aria-hidden="true">{activeNotifications.length}</span>}
+                </button>
+              })}
+            </div>
           ))}
         </nav>
         <p className="demo"><span className="demo-dot" aria-hidden="true" /> Demo local · datos ficticios</p>
