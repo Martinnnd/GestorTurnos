@@ -32,7 +32,7 @@ export function normalizeManagement(record, demo = false) {
   if (demo && /^demo-\d+$/.test(record.id)) {
     const index = Number(record.id.slice(5))
     if (record.category === 'Estudio médico') {
-      fields.urgent = index % 5 === 2
+      fields.urgent = index === 0 || index % 5 === 2
       fields.jurisdiction = index % 2 ? 'Laboral' : 'Civil'
       fields.completed = record.attendance === 'Asistió' ? 'Sí' : record.attendance === 'No asistió' ? 'No' : 'Sin registrar'
       fields.confirmed = record.notified && Boolean(record.date)

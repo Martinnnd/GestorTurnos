@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Statistics from './Statistics.jsx'
+import Notifications, { NotificationPreview } from './Notifications.jsx'
+import { buildAlerts, demoReminders, isDue, sortNotifications } from './notifications.js'
 import { restoreData } from './people.js'
 import { extraFields, normalizeManagement, resultOptions, appointmentStages, needsClaim } from './management.js'
 import './App.css'
@@ -28,6 +30,7 @@ const navigation = {
   Pericia: ['◇', 'Pericias'],
   SRT: ['▤', 'SRT'],
   Reclamos: ['!', 'Reclamos y correcciones'],
+  Notificaciones: ['◷', 'Notificaciones'],
   Pacientes: ['◉', 'Pacientes'],
   Peritos: ['✦', 'Peritos'],
   Estadísticas: ['▥', 'Estadísticas'],
@@ -68,10 +71,10 @@ function loadData() {
   try {
     const stored = localStorage.getItem(storageKey)
     const data = restoreData(stored ? JSON.parse(stored) : null, sample)
-    return { ...data, records: data.records.map((record) => normalizeManagement(record, true)) }
+    return { ...data, records: data.records.map((record) => normalizeManagement(record, true)), reminders: data.reminders ?? demoReminders(data.records), reviewedAlerts: data.reviewedAlerts ?? [] }
   } catch {
     const data = restoreData(null, sample)
-    return { ...data, records: data.records.map((record) => normalizeManagement(record, true)) }
+    return { ...data, records: data.records.map((record) => normalizeManagement(record, true)), reminders: demoReminders(data.records), reviewedAlerts: [] }
   }
 }
 
@@ -169,6 +172,15 @@ function App() {
   const [personQuery, setPersonQuery] = useState('')
   const [personError, setPersonError] = useState('')
   const [detailId, setDetailId] = useState('')
+  const [now, setNow] = useState(Date.now)
+  const [notificationError, setNotificationError] = useState('')
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const notifications = sortNotifications([...data.reminders, ...buildAlerts(records, data.reviewedAlerts, now)], now)
+  const activeNotifications = notifications.filter((item) => !item.completed)
+  const highNotifications = activeNotifications.filter((item) => item.priority === 'Alta' || isDue(item, now)).length
   const patientName = (id) => patients.find((person) => person.id === id)?.name || 'Sin paciente'
   const expertName = (id) => experts.find((person) => person.id === id)?.name || 'Sin asignar'
   const directory = section === 'Pacientes' || section === 'Peritos'
@@ -209,7 +221,48 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
+  function openNotifications() {
+    setDetailId('')
+    setSection('Notificaciones')
+    setNotificationError('')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function saveReminder(item) {
+    try {
+      const reminders = data.reminders.some((entry) => entry.id === item.id)
+        ? data.reminders.map((entry) => entry.id === item.id ? item : entry)
+        : [...data.reminders, item]
+      saveData({ ...data, reminders })
+      setNotificationError('')
+      return true
+    } catch {
+      setNotificationError('No se pudo guardar el recordatorio.')
+      return false
+    }
+  }
+
+  function toggleNotification(item) {
+    if (item.source === 'manual') {
+      saveReminder({ ...item, completed: !item.completed })
+      return
+    }
+    try {
+      const reviewedAlerts = item.completed
+        ? data.reviewedAlerts.filter((id) => id !== item.id)
+        : [...data.reviewedAlerts, item.id]
+      saveData({ ...data, reviewedAlerts })
+      setNotificationError('')
+    } catch {
+      setNotificationError('No se pudo actualizar la notificación.')
+    }
+  }
+
   function saveData(updated) {
+    if (updated.records !== records) {
+      const activeIds = new Set(buildAlerts(updated.records, [], Date.now()).map((item) => item.id))
+      updated = { ...updated, reviewedAlerts: updated.reviewedAlerts.filter((id) => activeIds.has(id)) }
+    }
     localStorage.setItem(storageKey, JSON.stringify(updated))
     setData(updated)
   }
@@ -306,6 +359,7 @@ function App() {
               onClick={() => { setDetailId(''); setSection(item); setFilter(''); setProviderFilter(''); setStageFilter(''); setPersonId(''); setPersonName(''); setPersonQuery(''); setPersonError('') }}>
               <span className="nav-icon" aria-hidden="true">{icon}</span>
               <span className="nav-label">{label}</span>
+              {item === 'Notificaciones' && activeNotifications.length > 0 && <span className="nav-notification-count" aria-hidden="true">{activeNotifications.length}</span>}
             </button>
           ))}
         </nav>
@@ -313,6 +367,13 @@ function App() {
       </aside>
 
       <main>
+        <div className="notification-topbar">
+          <button className="notification-bell" onClick={openNotifications} aria-label={activeNotifications.length + ' notificaciones pendientes. Abrir notificaciones'}>
+            <span className="bell-icon" aria-hidden="true" />
+            <span>Notificaciones</span><strong>{activeNotifications.length}</strong>
+          </button>
+          {highNotifications > 0 && <span className="notification-attention">! {highNotifications} requieren atención prioritaria</span>}
+        </div>
         {selectedManagement ? <div className="case-page">
           <button className="case-back" onClick={() => setDetailId('')}>← Volver al listado</button>
           <header className="page-header case-header">
@@ -321,7 +382,7 @@ function App() {
             <button className="primary" onClick={() => open({ ...blank, patientId: selectedManagement.patientId, file: selectedManagement.file, caseName: selectedManagement.caseName })}>＋ Nueva gestión</button>
           </header>
           {caseRecords.map((record) => <ManagementDetail key={record.id} record={record} expert={expertName(record.expertId)} selected={record.id === detailId} onEdit={() => open(record)} />)}
-        </div> : section === 'Estadísticas' ? <Statistics records={records} patients={patients} /> : directory ? <>
+        </div> : section === 'Notificaciones' ? <Notifications items={notifications} records={records} patientName={patientName} now={now} onSave={saveReminder} onToggle={toggleNotification} onOpen={showDetails} error={notificationError} onClearError={() => setNotificationError('')} /> : section === 'Estadísticas' ? <Statistics records={records} patients={patients} /> : directory ? <>
           <header className="page-header"><div><h1>{section}</h1><p>{section === 'Pacientes' ? 'Consultá las gestiones e historial de cada persona.' : 'Consultá los profesionales y las pericias asignadas.'}</p></div></header>
           <section className="panel directory-panel">
             <form className="directory-add" onSubmit={addPerson}>
@@ -369,6 +430,7 @@ function App() {
             </button>
           ))}
         </div>
+        {section === 'Todas' && <NotificationPreview items={notifications} now={now} records={records} patientName={patientName} onOpen={showDetails} onCenter={openNotifications} />}
 
         <section className="panel" aria-labelledby="list-title">
           <div className="toolbar">
