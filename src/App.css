@@ -11,7 +11,7 @@
 .sidebar-header { display: grid; gap: 20px; padding: 5px 4px 17px; border-bottom: 1px solid #384b6b; }
 .brand { display: flex; align-items: center; gap: 12px; }
 .mark { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 13px; background: linear-gradient(145deg, #6584ff, #3457d5); box-shadow: 0 5px 14px #0004; font-size: 1.2rem; font-weight: 750; }
-.brand strong { font-size: 1rem; }
+.brand strong { display: block; font-size: .96rem; text-wrap: balance; }
 .brand small, td small { display: block; margin-top: 4px; }
 .brand small, .demo { color: #aebed9; font-size: .78rem; }
 .sidebar-toggle { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 38px; padding: 7px 12px; border: 1px solid #465d82; border-radius: 9px; background: #233757; color: #e0e8ff; font-size: .84rem; font-weight: 650; }

@@ -6,7 +6,7 @@ import MailInbox from './MailInbox.jsx'
 import WhatsApp from './WhatsApp.jsx'
 import { demoInbox, extractMail, simulateMail } from './mail.js'
 import { fetchGmailDemoMessages } from './gmail.js'
-import { accounts, normalizeOwnership, ownershipLabels, visibleData } from './access.js'
+import { accounts, normalizeOwnership, ownershipLabels, studioName, visibleData } from './access.js'
 import { buildAlerts, demoReminders, isDue, sortNotifications } from './notifications.js'
 import { restoreData } from './people.js'
 import { extraFields, normalizeManagement, resultOptions, appointmentStages, needsClaim, managementFilters } from './management.js'
@@ -484,7 +484,7 @@ function App({ account, onLogout }) {
         <div className="sidebar-header">
           <div className="brand">
             <span className="mark" aria-hidden="true">P</span>
-            <div className="brand-copy"><strong>Estudio Petracca</strong><small>Gestión de turnos</small></div>
+            <div className="brand-copy"><strong>{studioName}</strong><small>Gestión de turnos</small></div>
           </div>
           <button type="button" className="sidebar-toggle"
             aria-label={sidebarCollapsed ? 'Desplegar menú lateral' : 'Contraer menú lateral'}

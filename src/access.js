@@ -3,7 +3,8 @@ export const accounts = {
   walter: { id: 'walter', name: 'Walter Gómez', initials: 'WG', role: 'Acceso a sus gestiones', scope: 'WG' },
 }
 
-export const ownershipLabels = { ESTUDIO: 'Estudio Petracca', WG: 'Walter Gómez (WG)', HD: 'HD', ARI: 'ARI', WILLY: 'WILLY' }
+export const studioName = 'Estudio Petracca y Barbato'
+export const ownershipLabels = { ESTUDIO: studioName, WG: 'Walter Gómez (WG)', HD: 'HD', ARI: 'ARI', WILLY: 'WILLY' }
 
 export function normalizeOwnership(record) {
   if (record.belongsTo) return record

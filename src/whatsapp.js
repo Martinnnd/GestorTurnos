@@ -1,3 +1,5 @@
+import { studioName } from './access.js'
+
 const hour = 60 * 60 * 1000
 
 export const replyOptions = [
@@ -22,7 +24,7 @@ export function appointmentSchedule(record) {
 }
 
 export function messageSignature(record) {
-  return record.belongsTo === 'WG' ? 'Walter Gómez · WG' : 'Estudio Petracca'
+  return record.belongsTo === 'WG' ? 'Walter Gómez · WG' : studioName
 }
 
 export function canStartConversation(record) {

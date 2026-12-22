@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { accounts } from './access.js'
+import { accounts, studioName } from './access.js'
 
 export default function Login({ onLogin }) {
   const [selected, setSelected] = useState('valentina')
@@ -19,7 +19,7 @@ export default function Login({ onLogin }) {
     <section className="login-brand">
       <div className="login-brand-inner">
         <span className="mark login-mark">P</span>
-        <h1>Estudio Petracca</h1>
+        <h1>{studioName}</h1>
         <p>Gestión de estudios médicos y pericias</p>
       </div>
     </section>
