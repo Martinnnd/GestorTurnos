@@ -30,6 +30,14 @@ export function buildAlerts(records, reviewed, now) {
   const until = localDateTime(upcoming).slice(0, 10)
   const alerts = []
   for (const record of records) {
+    if (record.needsReschedule) {
+      alerts.push({
+        id: 'reschedule-' + record.id + '-' + record.date + '-' + record.time,
+        title: 'Turno pendiente de reprogramación',
+        description: 'Coordiná una nueva fecha con el paciente.',
+        priority: 'Alta', due: '', recordId: record.id,
+      })
+    }
     if (record.urgent && !record.date) {
       alerts.push({
         id: 'urgent-' + record.id, title: 'Pedido urgente sin turno',
