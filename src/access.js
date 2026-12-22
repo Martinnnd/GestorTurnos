@@ -1,5 +1,5 @@
 export const accounts = {
-  valentina: { id: 'valentina', name: 'Valentina Petracca', initials: 'VP', role: 'Acceso general', scope: 'ALL' },
+  valentina: { id: 'valentina', name: 'Victoria Petracca', initials: 'VP', role: 'Acceso general', scope: 'ALL' },
   walter: { id: 'walter', name: 'Walter Gómez', initials: 'WG', role: 'Acceso a sus gestiones', scope: 'WG' },
 }
 
