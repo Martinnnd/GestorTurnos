@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { gmailScope, gmailSubject } from './gmail.js'
 
+const clientId = import.meta.env.VITE_GMAIL_CLIENT_ID || '214967550141-ibmc5088pqi10pqeo090iduqokkndh22.apps.googleusercontent.com'
+
 export default function GmailConnection({ connected, status, onConnect, onDisconnect, onRefresh }) {
-  const [clientId, setClientId] = useState(import.meta.env.VITE_GMAIL_CLIENT_ID || '')
   const [loaded, setLoaded] = useState(Boolean(window.google?.accounts?.oauth2))
   const [error, setError] = useState('')
   useEffect(() => {
@@ -28,7 +29,7 @@ export default function GmailConnection({ connected, status, onConnect, onDiscon
   function authorize() {
     const id = clientId.trim()
     if (!/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(id)) {
-      setError('Ingresá el ID de cliente OAuth completo de Google Cloud, incluyendo los números y el guion inicial.')
+      setError('La configuración de la conexión con Google no es válida.')
       return
     }
     if (!window.google?.accounts?.oauth2) {
@@ -67,12 +68,10 @@ export default function GmailConnection({ connected, status, onConnect, onDiscon
     </div>
     {connected ? <div className="gmail-actions"><button className="primary" onClick={onRefresh}>Actualizar bandeja</button><button className="edit" onClick={onDisconnect}>Desconectar Gmail</button></div> :
       <div className="gmail-actions">
-        <label>ID de cliente OAuth (Google Cloud)<input value={clientId} onChange={(event) => setClientId(event.target.value)} placeholder="…apps.googleusercontent.com" /></label>
         <button className="primary" disabled={!loaded} onClick={authorize}>Conectar Gmail</button>
       </div>}
     {status && <p className="field-help" role="status">{status}</p>}
     {error && <p className="error" role="alert">{error}</p>}
-    {!connected && <p className="field-help">Origen de JavaScript que debe estar autorizado en Google Cloud: {window.location.origin}</p>}
     <details><summary>Formato del correo de prueba</summary><p>Enviá un correo a la cuenta conectada con datos inventados y este formato.</p><pre>{gmailSubject + ' Turno confirmado\n\nPaciente: Natalia Demo\nExpediente: DEMO-GMAIL-01\nPertenece a: WG\nTipo de gestión: Estudio médico\nPrestador o cita: Ivaldi\nEstudio o detalle: RMN de rodilla\nFecha del turno: 28/12/2026\nHora: 10:30\nLocalidad: CABA\nModalidad: Presencial\nLugar: Centro médico de prueba\nUrgente: Sí'}</pre></details>
   </section>
 }
